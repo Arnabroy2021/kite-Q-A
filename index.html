@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kite AI × BitMind Deepfake Detection Quiz</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  h1 {
+    text-align: center;
+    color: #38bdf8;
+  }
+  .quiz-container {
+    max-width: 800px;
+    margin: 20px auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  }
+  .question {
+    font-weight: bold;
+    margin-top: 20px;
+  }
+  .options button {
+    display: block;
+    width: 100%;
+    margin: 6px 0;
+    padding: 10px;
+    background: #334155;
+    border: none;
+    color: #f8fafc;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+  }
+  .options button:hover {
+    background: #475569;
+  }
+  .options button.correct {
+    background: #22c55e;
+    color: white;
+  }
+  .options button.wrong {
+    background: #ef4444;
+    color: white;
+  }
+  #score {
+    margin-top: 30px;
+    font-size: 1.3em;
+    text-align: center;
+    color: #38bdf8;
+  }
+  #restart {
+    display: none;
+    margin: 20px auto;
+    padding: 10px 20px;
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Kite AI × BitMind Deepfake Detection Quiz</h1>
+<div class="quiz-container" id="quiz"></div>
+<div id="score"></div>
+<button id="restart">Restart Quiz</button>
+
+<script>
+const quizData = [
+  { q: "What is the main announcement in the article?", o: ["Kite AI launched a new LLM", "BitMind joined Kite AI’s Agentic Network", "BitMind was acquired by Kite AI", "Kite AI released a social platform"], a: 1 },
+  { q: "What does BitMind specialize in?", o: ["Text summarization", "Blockchain transactions", "Deepfake detection for images and videos", "AI content generation"], a: 2 },
+  { q: "Who is the Co-founder and CEO of Kite AI?", o: ["Ken Jon Miyachi", "Chi Zhang", "Sam Altman", "Jensen Huang"], a: 1 },
+  { q: "What does BitMind aim to make deepfake detection?", o: ["Proprietary", "Accessible and actionable", "Expensive", "Hidden"], a: 1 },
+  { q: "What infrastructure enables BitMind’s integration?", o: ["OpenAI Cloud", "Kite AI’s Agentic Network", "AWS Marketplace", "Meta AI Platform"], a: 1 },
+  { q: "What feature ensures every agent decision is verifiable?", o: ["Blockchain ledger", "Agent Passport", "Trust and Transparency layer", "Smart contracts"], a: 2 },
+  { q: "What is one of Kite AI’s main offerings?", o: ["Agent Distribution Rails", "NFT Minting", "Cloud Hosting", "GPU Farms"], a: 0 },
+  { q: "What is BitMind’s connection to Bittensor?", o: ["They run Subnet 34 — GAS", "They own the entire network", "They built Subnet 1", "They use Bittensor as a gateway"], a: 0 },
+  { q: "What does GAS stand for?", o: ["General AI Systems", "Generative Adversarial Subnet", "Global Authentication Service", "Graphical Adversarial Setup"], a: 1 },
+  { q: "What kind of loop exists in GAS?", o: ["Cooperative", "Adversarial", "Sequential", "Linear"], a: 1 },
+  { q: "What is a unique advantage of using BitMind through Kite AI?", o: ["Centralized control", "Autonomous deepfake detection at scale", "Manual verification", "Reduced accuracy"], a: 1 },
+  { q: "What type of ecosystem does Kite AI promote?", o: ["Centralized cloud", "Composable and decentralized", "Closed-source", "Offline systems"], a: 1 },
+  { q: "What enables agents to make traceable and revocable actions?", o: ["Proof of Stake", "Agent Passport", "Secure Keys", "JSON Auth"], a: 1 },
+  { q: "What does the collaboration primarily aim to reduce?", o: ["Costs", "Misinformation", "Downtime", "API usage"], a: 1 },
+  { q: "According to Ken Jon Miyachi, what becomes a 'universal rail'?", o: ["Blockchain", "Kite AI", "Bittensor", "OpenAI API"], a: 1 },
+  { q: "What does Kite AI provide beyond infrastructure?", o: ["Free compute", "Unified identity, payment, and governance rails", "Text summarization", "Token mining"], a: 1 },
+  { q: "What concept does Kite AI refer to as the 'Agentic Internet'?", o: ["Web of autonomous agents", "VPN system", "New blockchain", "Quantum network"], a: 0 },
+  { q: "What does BitMind’s technology specifically detect?", o: ["AI code plagiarism", "Synthetic or AI-generated media", "Hardware anomalies", "Email spam"], a: 1 },
+  { q: "Which statement best describes the collaboration’s outcome?", o: ["APIs are centralized", "Detection becomes part of agent workflows", "Agents verify manually", "Offline detection only"], a: 1 },
+  { q: "Where can developers find BitMind’s integration on Kite AI?", o: ["Kite’s Agent App Store", "BitMind Cloud", "GitHub Marketplace", "AWS Lambda"], a: 0 }
+];
+
+const quizContainer = document.getElementById("quiz");
+const scoreDisplay = document.getElementById("score");
+const restartBtn = document.getElementById("restart");
+let score = 0;
+let answered = 0;
+
+function loadQuiz() {
+  quizContainer.innerHTML = "";
+  quizData.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.classList.add("question-block");
+    div.innerHTML = `
+      <div class="question">${index + 1}. ${item.q}</div>
+      <div class="options">
+        ${item.o.map((opt, i) => `<button onclick="selectAnswer(${index}, ${i}, this)">${opt}</button>`).join("")}
+      </div>
+    `;
+    quizContainer.appendChild(div);
+  });
+}
+
+function selectAnswer(qIndex, optIndex, btn) {
+  const buttons = btn.parentElement.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  if (optIndex === quizData[qIndex].a) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    buttons[quizData[qIndex].a].classList.add("correct");
+  }
+  answered++;
+  if (answered === quizData.length) {
+    scoreDisplay.innerHTML = `✅ You scored ${score} / ${quizData.length}`;
+    restartBtn.style.display = "block";
+  }
+}
+
+restartBtn.addEventListener("click", () => {
+  score = 0;
+  answered = 0;
+  scoreDisplay.innerHTML = "";
+  restartBtn.style.display = "none";
+  loadQuiz();
+});
+
+loadQuiz();
+</script>
+
+</body>
+</html>
